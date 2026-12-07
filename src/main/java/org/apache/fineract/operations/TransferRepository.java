@@ -26,7 +26,8 @@ public interface TransferRepository extends JpaRepository<Transfer, Long>, JpaSp
     Page<Transfer> findAllByBatchId(String batchId, Pageable pageable);
     Long countAllByBatchId(String batchId);
     Page<Transfer> findAll(Pageable pageable);
-    @Query("SELECT t FROM Transfer t WHERE t.batchId IN (SELECT b.subBatchId FROM Batch b WHERE b.batchId = :batchId AND b.subBatchId IS NOT NULL)")
+    // ORDER BY t.id keeps the transfer-id page order of the full-scan plan once transfers.BATCH_ID is indexed (V46).
+    @Query("SELECT t FROM Transfer t WHERE t.batchId IN (SELECT b.subBatchId FROM Batch b WHERE b.batchId = :batchId AND b.subBatchId IS NOT NULL) ORDER BY t.id")
     Page<Transfer>findAllByBatchIdMatchSubBatchId(String batchId, Pageable pageable);
 
 }
